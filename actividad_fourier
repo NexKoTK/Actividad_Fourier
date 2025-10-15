@@ -1,0 +1,117 @@
+# ============================================================
+# ACTIVIDAD: 2
+# ============================================================
+# Objetivo:
+# Analizar señales en el dominio del tiempo y frecuencia
+# usando la Transformada de Fourier (FFT).
+# ============================================================
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import signal
+
+# ------------------------------------------------------------
+# 1. Parámetros de configuración
+# ------------------------------------------------------------
+fs = 1000  # Frecuencia de muestreo (Hz)
+t = np.linspace(0, 1, fs, endpoint=False)  # Vector de tiempo (1 segundo)
+
+# ------------------------------------------------------------
+# 2. Definición de señales básicas
+# ------------------------------------------------------------
+
+# Pulso rectangular (5 Hz)
+rect = signal.square(2 * np.pi * 5 * t)
+
+# Escalón unitario (a partir de t=0.5)
+step = np.heaviside(t - 0.5, 1)
+
+# Señal senoidal (10 Hz)
+sine = np.sin(2 * np.pi * 10 * t)
+
+# Guardamos las señales en un diccionario
+signals = {
+    'Pulso_Rectangular': rect,
+    'Escalon_Unitario': step,
+    'Senoidal': sine
+}
+
+# ------------------------------------------------------------
+# 3. Función para graficar señal y su Transformada de Fourier
+# ------------------------------------------------------------
+def plot_signal_and_fft(name, y):
+    # Cálculo de la Transformada de Fourier
+    Y = np.fft.fft(y)
+    freq = np.fft.fftfreq(len(t), 1/fs)  # Vector de frecuencias
+
+    # Magnitud y fase del espectro
+    magnitude = np.abs(Y)
+    phase = np.angle(Y)
+
+    # ---- Gráficas ----
+    plt.figure(figsize=(10, 6))
+
+    # Dominio del tiempo
+    plt.subplot(3, 1, 1)
+    plt.plot(t, y)
+    plt.title(f"Señal {name} en el dominio del tiempo")
+    plt.xlabel("Tiempo [s]")
+    plt.ylabel("Amplitud")
+    plt.grid(True)
+
+    # Magnitud del espectro
+    plt.subplot(3, 1, 2)
+    plt.plot(freq[:fs//2], magnitude[:fs//2])
+    plt.title("Magnitud de la Transformada de Fourier")
+    plt.xlabel("Frecuencia [Hz]")
+    plt.ylabel("|Y(f)|")
+    plt.grid(True)
+
+    # Fase del espectro
+    plt.subplot(3, 1, 3)
+    plt.plot(freq[:fs//2], phase[:fs//2])
+    plt.title("Fase de la Transformada de Fourier")
+    plt.xlabel("Frecuencia [Hz]")
+    plt.ylabel("Fase [rad]")
+    plt.grid(True)
+
+    plt.tight_layout()
+    plt.show()
+
+# ------------------------------------------------------------
+# 4. Generar gráficas para cada señal
+# ------------------------------------------------------------
+for name, y in signals.items():
+    plot_signal_and_fft(name, y)
+
+# ------------------------------------------------------------
+# 5. Verificación de la propiedad de linealidad
+# ------------------------------------------------------------
+# La Transformada de Fourier debe cumplir:
+# F{a*x1 + b*x2} = a*F{x1} + b*F{x2}
+
+a, b = 2, 3
+y1, y2 = rect, sine
+linear_comb = a * y1 + b * y2
+
+Y1 = np.fft.fft(y1)
+Y2 = np.fft.fft(y2)
+Y_linear = np.fft.fft(linear_comb)
+
+# Verificamos si son aproximadamente iguales
+linearity_check = np.allclose(a * Y1 + b * Y2, Y_linear, atol=1e-10)
+print(f"Propiedad de linealidad verificada: {linearity_check}")
+
+# ------------------------------------------------------------
+# 6. Conclusión rápida (puede incluirse en el informe final)
+# ------------------------------------------------------------
+"""
+Conclusiones:
+-------------
+- Las señales fueron representadas correctamente en el dominio del tiempo.
+- La Transformada de Fourier permitió visualizar su espectro de frecuencia.
+- Se observó que la senoidal tiene picos definidos en ±10 Hz.
+- El escalón y el pulso rectangular tienen un espectro más disperso,
+  lo que refleja su contenido en múltiples frecuencias.
+- La propiedad de linealidad se verificó con éxito (True).
+"""
